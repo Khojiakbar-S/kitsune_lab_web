@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  role      String   @default("USER")
+  orders    Order[]
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  category      String
+  titleUz       String
+  titleRu       String
+  titleEn       String
+  descriptionUz String
+  descriptionRu String
+  descriptionEn String
+  priceUzs      Int
+  maxPriceUzs   Int?
+  priceUsd      Int
+  maxPriceUsd   Int?
+  imageUrl      String?
+  demoUrl       String?
+  fileUrl       String?
+  orders        Order[]
+  createdAt     DateTime @default(now())
+}
+
+model Order {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id])
+  productId      String
+  product        Product        @relation(fields: [productId], references: [id])
+  status         String         @default("NEGOTIATING")
+  agreedPriceUzs Int?
+  receiptUrl     String?
+  deliveryUrl    String?
+  messages       OrderMessage[]
+  createdAt      DateTime       @default(now())
+}
+
+model OrderMessage {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  senderRole String
+  text       String
+  createdAt  DateTime @default(now())
+}
